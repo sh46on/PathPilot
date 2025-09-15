@@ -1,0 +1,212 @@
+{% extends 'administrator/base.html' %}
+{% load static %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Add Leaflet CSS and JS for maps -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+
+<style>
+    .form-wrapper {
+        max-width: 800px;
+        margin: 60px auto;
+        background-color: #f9f9f9;
+        padding: 40px;
+        border-radius: 10px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .form-wrapper h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        color: #333;
+    }
+
+    .form-wrapper form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .form-wrapper label {
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #444;
+    }
+
+    .form-wrapper input[type="text"],
+    .form-wrapper input[type="file"],
+    .form-wrapper textarea,
+    .form-wrapper select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 1rem;
+        transition: border-color 0.2s ease-in-out;
+    }
+
+    .form-wrapper input[type="text"]:focus,
+    .form-wrapper input[type="file"]:focus,
+    .form-wrapper textarea:focus,
+    .form-wrapper select:focus {
+        border-color: #007bff;
+        outline: none;
+    }
+
+    .form-wrapper button {
+        padding: 12px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .form-wrapper button:hover {
+        background-color: #0056b3;
+    }
+
+    /* Map specific styles */
+    #map {
+        height: 400px;
+        width: 100%;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        border: 1px solid #ddd;
+    }
+    
+    .map-instructions {
+        font-size: 0.9rem;
+        color: #666;
+        text-align: center;
+        margin-bottom: 15px;
+        font-style: italic;
+    }
+    
+    .coordinates-container {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .coordinate-group {
+        flex: 1;
+    }
+    
+    .coordinate-group input {
+        background-color: #f8f9fa;
+        font-family: monospace;
+    }
+</style>
+
+<div class="form-wrapper">
+    <h2>Edit Place</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Render all fields except latitude/longitude first -->
+        {% for field in form %}
+            {% if field.name != 'latitude' and field.name != 'longitude' %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small class="form-text text-muted">{{ field.help_text }}</small>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <div class="alert alert-danger">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+        
+        <!-- Map Section -->
+        <div class="form-group">
+            <label>Location on Map</label>
+            <div id="map"></div>
+            <p class="map-instructions">Click on the map to update the location or adjust the coordinates below</p>
+            
+            <div class="coordinates-container">
+                <div class="form-group coordinate-group">
+                    <label for="id_latitude">Latitude</label>
+                    <input type="text" id="id_latitude" name="latitude" value="{{ form.latitude.value|default_if_none:'' }}" class="form-control" required>
+                </div>
+                <div class="form-group coordinate-group">
+                    <label for="id_longitude">Longitude</label>
+                    <input type="text" id="id_longitude" name="longitude" value="{{ form.longitude.value|default_if_none:'' }}" class="form-control" required>
+                </div>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize the map
+        const map = L.map('map');
+        
+        // Get initial coordinates from form or use default (center of Kerala)
+        let initialLat = parseFloat(document.getElementById('id_latitude').value) || 10.8505;
+        let initialLng = parseFloat(document.getElementById('id_longitude').value) || 76.2711;
+        
+        // Set initial view
+        map.setView([initialLat, initialLng], 12);
+        
+        // Add tile layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        
+        // Add marker (if coordinates exist)
+        let marker = null;
+        if (!isNaN(initialLat) && !isNaN(initialLng)) {
+            marker = L.marker([initialLat, initialLng]).addTo(map);
+        }
+        
+        // Handle map clicks
+        map.on('click', function(e) {
+            const { lat, lng } = e.latlng;
+            
+            // Update form fields
+            document.getElementById('id_latitude').value = lat.toFixed(6);
+            document.getElementById('id_longitude').value = lng.toFixed(6);
+            
+            // Update or create marker
+            if (marker) {
+                marker.setLatLng([lat, lng]);
+            } else {
+                marker = L.marker([lat, lng]).addTo(map);
+            }
+        });
+        
+        // Handle manual coordinate changes
+        document.getElementById('id_latitude').addEventListener('change', updateMarkerFromInputs);
+        document.getElementById('id_longitude').addEventListener('change', updateMarkerFromInputs);
+        
+        function updateMarkerFromInputs() {
+            const lat = parseFloat(document.getElementById('id_latitude').value);
+            const lng = parseFloat(document.getElementById('id_longitude').value);
+            
+            if (!isNaN(lat) && !isNaN(lng)) {
+                // Update map view
+                map.setView([lat, lng], map.getZoom());
+                
+                // Update or create marker
+                if (marker) {
+                    marker.setLatLng([lat, lng]);
+                } else {
+                    marker = L.marker([lat, lng]).addTo(map);
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

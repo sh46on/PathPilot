@@ -1,0 +1,359 @@
+{% extends 'administrator/base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+            --primary-color: #0a4a3c;
+            --primary-dark: #08382d;
+        --light-gray: #f8f9fa;
+        --dark-gray: #6c757d;
+        --white: #ffffff;
+        --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s ease;
+    }
+
+
+
+    .gallery-container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+    }
+
+    .gallery-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .gallery-header h1 {
+        font-size: 2.5rem;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+
+    .gallery-header p {
+        color: var(--dark-gray);
+        font-size: 1.1rem;
+    }
+
+    .upload-section {
+        background: var(--white);
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 3rem;
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+    }
+
+    .upload-section:hover {
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .upload-section h2 {
+        color: var(--primary-color);
+        margin-bottom: 1.5rem;
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .upload-section h2 i {
+        font-size: 1.3rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--dark-gray);
+    }
+
+    .form-group input[type="text"] {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: var(--transition);
+    }
+
+    .form-group input[type="text"]:focus {
+        border-color: var(--primary-color);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+    }
+
+    .file-upload-wrapper {
+        position: relative;
+        margin-bottom: 1rem;
+    }
+
+    .file-upload-label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        border: 2px dashed #ddd;
+        border-radius: 8px;
+        background-color: var(--light-gray);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .file-upload-label:hover {
+        border-color: var(--primary-color);
+        background-color: rgba(67, 97, 238, 0.05);
+    }
+
+    .file-upload-label i {
+        font-size: 2rem;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .file-upload-label span {
+        color: var(--dark-gray);
+        font-size: 0.9rem;
+    }
+
+    .file-upload-input {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+
+
+
+
+    .btn i {
+        font-size: 1rem;
+    }
+
+    .gallery-display h2 {
+        color: var(--primary-color);
+        margin-bottom: 1.5rem;
+        font-size: 1.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .gallery-display h2 i {
+        font-size: 1.5rem;
+    }
+
+    .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .photo-card {
+        background: var(--white);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: var(--transition);
+        box-shadow: var(--shadow);
+    }
+
+    .photo-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .photo-wrapper {
+        height: 220px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .photo-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: var(--transition);
+    }
+
+    .photo-card:hover .photo-wrapper img {
+        transform: scale(1.05);
+    }
+
+    .photo-info {
+        padding: 1.2rem;
+    }
+
+    .photo-info h3 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: #333;
+    }
+
+    .photo-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 0.8rem;
+        font-size: 0.85rem;
+    }
+
+    .photo-user {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--dark-gray);
+    }
+
+    .photo-user i {
+        color: var(--primary-color);
+    }
+
+    .photo-date {
+        color: var(--dark-gray);
+    }
+
+    .empty-gallery {
+        text-align: center;
+        padding: 3rem;
+        background: var(--white);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+    }
+
+    .empty-gallery i {
+        font-size: 3rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+
+    .empty-gallery p {
+        font-size: 1.1rem;
+        color: var(--dark-gray);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .gallery-container {
+            padding: 0 1rem;
+        }
+        
+        .photo-grid {
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        }
+    }
+
+    @media (max-width: 480px) {
+        .gallery-header h1 {
+            font-size: 2rem;
+        }
+        
+        .photo-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="gallery-container">
+    <div class="gallery-header">
+        <h1>Photo Gallery</h1>
+        <p>Upload and share your favorite moments</p>
+    </div>
+
+    <!-- Upload Form Section -->
+    <div class="upload-section">
+        <h2><i class="fas fa-cloud-upload-alt"></i> Upload New Photo</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="id_title">Photo Title</label>
+                {{ form.title }}
+            </div>
+            
+            <div class="form-group">
+                <label>Select Photo</label>
+                <div class="file-upload-wrapper">
+                    <label class="file-upload-label" for="id_image">
+                        <i class="fas fa-images"></i>
+                        <span>Click to browse or drag & drop</span>
+                        {{ form.image }}
+                    </label>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn">
+                <i class="fas fa-upload"></i> Upload Photo
+            </button>
+        </form>
+    </div>
+
+    <!-- Gallery Display Section -->
+    <div class="gallery-display">
+        <h2><i class="fas fa-images"></i> Your Gallery</h2>
+        
+        {% if photos %}
+            <div class="photo-grid">
+                {% for photo in photos %}
+                <div class="photo-card">
+                    <div class="photo-wrapper">
+                        <img src="{{ photo.image.url }}" alt="{{ photo.title }}" loading="lazy">
+                    </div>
+                    <div class="photo-info">
+                        <h3>{{ photo.title }}</h3>
+                        <div class="photo-meta">
+                            <div class="photo-date">
+                                {{ photo.uploaded_at|date:"M d, Y" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-gallery">
+                <i class="fas fa-camera"></i>
+                <p>No photos uploaded yet. Be the first to share!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Preview selected image
+    document.getElementById('id_image').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        const label = document.querySelector('.file-upload-label');
+        
+        if (file) {
+            label.innerHTML = `
+                <i class="fas fa-check-circle" style="color: #4BB543"></i>
+                <span>${file.name}</span>
+                <small>${(file.size / 1024 / 1024).toFixed(2)} MB</small>
+                <input type="file" name="image" id="id_image" class="file-upload-input" required>
+            `;
+        } else {
+            label.innerHTML = `
+                <i class="fas fa-images"></i>
+                <span>Click to browse or drag & drop</span>
+                <input type="file" name="image" id="id_image" class="file-upload-input" required>
+            `;
+        }
+    });
+</script>
+
+{% endblock %}

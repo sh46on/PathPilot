@@ -1,0 +1,950 @@
+{% extends 'administrator/base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root {
+    --primary-color: #0a4a3c;
+    --primary-dark: #08382d;
+    --primary-light: #3a7d72;
+    --secondary-color: #ff9f1c;
+    --accent-color: #e63946;
+    --light-bg: #f8f9fa;
+    --light-text: #6c757d;
+    --text-color: #212529;
+    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    --hover-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    --transition: all 0.3s ease;
+}
+
+/* Main Container */
+.restaurant-container {
+    max-width: 1400px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+}
+
+/* Header Section */
+.restaurant-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding: 3rem 1rem;
+    background: linear-gradient(135deg, rgba(10, 74, 60, 0.9) 0%, rgba(58, 125, 114, 0.9) 100%);
+    border-radius: var(--border-radius);
+    color: white;
+    box-shadow: var(--card-shadow);
+    position: relative;
+    overflow: hidden;
+}
+
+.restaurant-header::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 70%);
+    transform: rotate(30deg);
+}
+
+.restaurant-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    font-weight: 700;
+    position: relative;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.restaurant-header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    max-width: 700px;
+    margin: 0 auto 1.5rem;
+    position: relative;
+    line-height: 1.6;
+}
+
+/* Toggle Buttons */
+.toggle-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    position: relative;
+}
+
+.toggle-btn {
+    padding: 0.9rem 2.2rem;
+    border: none;
+    border-radius: 50px;
+    background-color: rgba(255, 255, 255, 0.15);
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    min-width: 200px;
+    justify-content: center;
+}
+
+.toggle-btn i {
+    font-size: 1.1rem;
+}
+
+.toggle-btn.active {
+    background-color: white;
+    color: var(--primary-color);
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+}
+
+.toggle-btn:hover:not(.active) {
+    background-color: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+}
+
+/* View Controls */
+.view-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+
+
+.view-toggle-btn {
+    background: var(--light-bg);
+    border: none;
+    padding: 0.7rem 1.3rem;
+    border-radius: 50px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 500;
+    color: var(--primary-color);
+    transition: var(--transition);
+    font-size: 0.95rem;
+}
+
+.view-toggle-btn:hover {
+    background-color: #e9ecef;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.view-toggle-btn i {
+    font-size: 1rem;
+}
+
+/* Table View */
+.table-container {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    margin-bottom: 3rem;
+    overflow-x: auto;
+}
+
+.restaurant-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+}
+
+.restaurant-table th {
+    background: linear-gradient(to right, var(--primary-color), var(--primary-light));
+    color: white;
+    padding: 1.1rem 1.5rem;
+    text-align: left;
+    font-weight: 500;
+    position: sticky;
+    top: 0;
+    font-size: 0.95rem;
+}
+
+.restaurant-table td {
+    padding: 1.2rem 1.5rem;
+    border-bottom: 1px solid #f1f3f5;
+    color: var(--text-color);
+    font-size: 0.92rem;
+    vertical-align: middle;
+}
+
+.restaurant-table tr:last-child td {
+    border-bottom: none;
+}
+
+.restaurant-table tr:hover td {
+    background-color: #f8f9fa;
+}
+
+/* Card View */
+.restaurant-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.8rem;
+    margin-bottom: 3rem;
+}
+
+.restaurant-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.restaurant-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--hover-shadow);
+}
+
+.card-image {
+    height: 180px;
+    background-color: #e9ecef;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.card-image::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(to top, rgba(0,0,0,0.5), transparent);
+}
+
+.card-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background-color: var(--secondary-color);
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    z-index: 1;
+}
+
+.card-content {
+    padding: 1.5rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: var(--primary-dark);
+}
+
+.card-detail {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 0.6rem;
+    color: var(--light-text);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.card-detail i {
+    width: 20px;
+    color: var(--primary-light);
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+.card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
+}
+
+/* Action Buttons */
+.action-btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 500;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 70px;
+    justify-content: center;
+}
+
+.edit-btn {
+    background-color: #2a9d8f;
+    color: white;
+}
+
+.delete-btn {
+    background-color: var(--accent-color);
+    color: white;
+    min-width: auto;
+    padding: 0.5rem 0.8rem;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.edit-btn:hover {
+    background-color: #21867a;
+}
+
+.delete-btn:hover {
+    background-color: #d62839;
+}
+
+/* Form Styles */
+.form-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.restaurant-form {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    padding: 2.5rem;
+    margin-bottom: 3rem;
+}
+
+.form-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.form-header h2 {
+    color: var(--primary-dark);
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+}
+
+.form-header p {
+    color: var(--light-text);
+    line-height: 1.6;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group.full-width {
+    grid-column: span 2;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--primary-dark);
+    font-size: 0.95rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    font-family: inherit;
+    transition: var(--transition);
+    font-size: 0.95rem;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(10, 74, 60, 0.1);
+}
+
+textarea.form-control {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.submit-btn {
+    background: linear-gradient(to right, var(--primary-color), var(--primary-light));
+    color: white;
+    border: none;
+    padding: 1rem;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    width: 100%;
+    margin-top: 1rem;
+    font-size: 1rem;
+    grid-column: span 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+}
+
+.submit-btn:hover {
+    background: linear-gradient(to right, var(--primary-dark), var(--primary-color));
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(10, 74, 60, 0.2);
+}
+
+/* Map Styles */
+.map-container {
+    margin-bottom: 1.5rem;
+}
+
+#map {
+    height: 300px;
+    border-radius: var(--border-radius);
+    border: 1px solid #dee2e6;
+    margin-top: 0.5rem;
+}
+
+.coordinates-display {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.map-instructions {
+    font-size: 0.85rem;
+    color: var(--light-text);
+    margin-top: 0.5rem;
+    font-style: italic;
+    line-height: 1.5;
+}
+
+/* Status indicators */
+.status-badge {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.status-active {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-inactive {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+/* Empty state */
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--light-text);
+}
+
+.empty-state i {
+    font-size: 3rem;
+    color: #e9ecef;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    color: var(--text-color);
+    margin-bottom: 0.5rem;
+    font-size: 1.3rem;
+}
+
+.empty-state p {
+    margin-bottom: 1.5rem;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-group.full-width {
+        grid-column: span 1;
+    }
+    
+    .submit-btn {
+        grid-column: span 1;
+    }
+    
+    .coordinates-display {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .restaurant-header {
+        padding: 2.5rem 1rem;
+    }
+    
+    .restaurant-header h1 {
+        font-size: 2rem;
+    }
+    
+    .toggle-buttons {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .toggle-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .view-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+    
+    .search-filter {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .search-box {
+        width: 100%;
+    }
+    
+    .restaurant-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .restaurant-table th,
+    .restaurant-table td {
+        padding: 1rem;
+    }
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+#view-restaurants-section, 
+#add-restaurant-section {
+    animation: fadeIn 0.4s ease-out;
+}
+
+.restaurant-card {
+    animation: fadeIn 0.3s ease-out;
+    animation-fill-mode: both;
+}
+
+/* Delay animations for cards */
+.restaurant-card:nth-child(1) { animation-delay: 0.1s; }
+.restaurant-card:nth-child(2) { animation-delay: 0.2s; }
+.restaurant-card:nth-child(3) { animation-delay: 0.3s; }
+.restaurant-card:nth-child(4) { animation-delay: 0.4s; }
+.restaurant-card:nth-child(5) { animation-delay: 0.5s; }
+.restaurant-card:nth-child(n+6) { animation-delay: 0.6s; }
+
+
+</style>
+
+<div class="restaurant-container">
+    <!-- Header Section -->
+    <div class="restaurant-header">
+        <h1>Restaurant Management</h1>
+        <p>Manage all restaurant listings, add new restaurants, and update existing information</p>
+        
+        <div class="toggle-buttons">
+            <button id="view-restaurants-btn" class="toggle-btn active">
+                <i class="fas fa-utensils"></i> View Restaurants
+            </button>
+            <button id="add-restaurant-btn" class="toggle-btn">
+                <i class="fas fa-plus-circle"></i> Add Restaurant
+            </button>
+        </div>
+    </div>
+
+    <!-- View Restaurants Section -->
+    <div id="view-restaurants-section">
+
+        <!-- Table View -->
+        <div id="table-view">
+            <div class="table-container">
+                <table class="restaurant-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Location</th>
+                            <th>Price</th>
+                            <th>Destination</th>
+                            <th>District</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for restaurant in restaurants %}
+                        <tr>
+                            <td>
+                                <strong>{{ restaurant.name }}</strong>
+                                <div class="text-muted small">{{ restaurant.contact_info }}</div>
+                            </td>
+                            <td>{{ restaurant.accommodation_type }}</td>
+                            <td>{{ restaurant.location }}</td>
+                            <td>{{ restaurant.price_range }}</td>
+                            <td>{{ restaurant.destination.name }}</td>
+                            <td>{{ restaurant.district.name }}</td>
+                            <td>
+                                <span class="status-badge status-active">Active</span>
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <a href="{% url 'edit_restaurant' restaurant.id %}" class="action-btn edit-btn">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <a href="{% url 'delete_restaurant' restaurant.id %}" class="action-btn delete-btn">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8">
+                                <div class="empty-state">
+                                    <i class="fas fa-utensils"></i>
+                                    <h3>No Restaurants Found</h3>
+                                    <p>Add your first restaurant to get started</p>
+                                    <button id="add-first-restaurant-btn" class="toggle-btn" style="margin-top: 1rem;">
+                                        <i class="fas fa-plus-circle"></i> Add Restaurant
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Card View (hidden by default) -->
+        <div id="card-view" style="display: none;">
+            <div class="restaurant-cards">
+                {% for restaurant in restaurants %}
+                <div class="restaurant-card">
+                    <div class="card-image" style="background-image: url('{% if restaurant.image %}{{ restaurant.image.url }}{% else %}https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80{% endif %}')">
+                        <span class="card-badge">{{ restaurant.price_range }}</span>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="card-title">{{ restaurant.name }}</h3>
+                        
+                        <div class="card-detail">
+                            <i class="fas fa-utensils"></i>
+                            <span>{{ restaurant.category }}</span>
+                        </div>
+                        
+                        <div class="card-detail">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>{{ restaurant.location }}</span>
+                        </div>
+                        
+                        <div class="card-detail">
+                            <i class="fas fa-phone"></i>
+                            <span>{{ restaurant.contact_info }}</span>
+                        </div>
+                        
+                        <div class="card-detail">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <span>{{ restaurant.district.name }}, {{ restaurant.destination.name }}</span>
+                        </div>
+                        
+                        <div class="card-actions">
+                            <a href="{% url 'edit_restaurant' restaurant.id %}" class="action-btn edit-btn">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="{% url 'delete_restaurant' restaurant.id %}" class="action-btn delete-btn">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state" style="grid-column: 1 / -1;">
+                    <i class="fas fa-utensils"></i>
+                    <h3>No Restaurants Found</h3>
+                    <p>Add your first restaurant to get started</p>
+                    <button id="add-first-restaurant-btn-2" class="toggle-btn" style="margin-top: 1rem;">
+                        <i class="fas fa-plus-circle"></i> Add Restaurant
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Restaurant Section (hidden by default) -->
+    <div id="add-restaurant-section" style="display: none;">
+        <div class="form-container" >
+            <form action="" method="POST" style=" width: 1100px; margin-left: -150px; " class="restaurant-form" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-header">
+                    <h2>Add New Restaurant</h2>
+                    <p>Fill in the details below to add a new restaurant to the system</p>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name" class="form-label">Restaurant Name</label>
+                        <input type="text" id="name" name="name" class="form-control" required placeholder="e.g. The Green Leaf Cafe">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="accommodation_type" class="form-label">Restaurant Type</label>
+                        <select id="accommodation_type" name="accommodation_type" class="form-control" required>
+                            <option value="">Select Type</option>
+                            <option value="Fine Dining">Fine Dining</option>
+                            <option value="Casual Dining">Casual Dining</option>
+                            <option value="Traditional">Traditional</option>
+                            <option value="Fast Food">Fast Food</option>
+                            <option value="Cafe">Cafe</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location" class="form-label">Location</label>
+                        <input type="text" id="location" name="location" class="form-control" required placeholder="e.g. 123 Main Street">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="price_range" class="form-label">Price Range</label>
+                        <select id="price_range" name="price_range" class="form-control" required>
+                            <option value="">Select Price Range</option>
+                            <option value="500">500 - Budget</option>
+                            <option value="2000">2000 - Moderate</option>
+                            <option value="10000">10000 - Expensive</option>
+                            <option value="50000">50000 - Luxury</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contact_info" class="form-label">Contact Info</label>
+                        <input type="text" id="contact_info" name="contact_info" class="form-control" required placeholder="e.g. +94 76 123 4567">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="destination" class="form-label">Destination</label>
+                        <select id="destination" name="destination" class="form-control" required>
+                            <option value="">Select Destination</option>
+                            {% for destination in destinations %}
+                            <option value="{{ destination.id }}">{{ destination.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="district" class="form-label">District</label>
+                        <select id="district" name="district" class="form-control" required>
+                            <option value="">Select District</option>
+                            {% for district in districts %}
+                            <option value="{{ district.id }}">{{ district.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="image" class="form-label">Restaurant Image</label>
+                        <input type="file" id="image" name="image" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="location" class="form-label">Location on Map</label>
+                        <div class="map-container">
+                            <div id="map"></div>
+                            <p class="map-instructions">Click on the map to set the restaurant location coordinates</p>
+                            <div class="coordinates-display">
+                                <div class="form-group">
+                                    <label for="latitude" class="form-label">Latitude</label>
+                                    <input type="text" id="latitude" name="latitude" class="form-control" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label for="longitude" class="form-label">Longitude</label>
+                                    <input type="text" id="longitude" name="longitude" class="form-control" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="description" class="form-label">Description (Optional)</label>
+                        <textarea id="description" name="description" class="form-control" placeholder="Enter a brief description of the restaurant"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-save"></i> Add Restaurant
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Toggle between View and Add sections
+    document.getElementById('view-restaurants-btn').addEventListener('click', function() {
+        document.getElementById('view-restaurants-section').style.display = 'block';
+        document.getElementById('add-restaurant-section').style.display = 'none';
+        this.classList.add('active');
+        document.getElementById('add-restaurant-btn').classList.remove('active');
+    });
+    
+    document.getElementById('add-restaurant-btn').addEventListener('click', function() {
+        document.getElementById('view-restaurants-section').style.display = 'none';
+        document.getElementById('add-restaurant-section').style.display = 'block';
+        this.classList.add('active');
+        document.getElementById('view-restaurants-btn').classList.remove('active');
+        initMap();
+    });
+    
+    // Add first restaurant buttons
+    document.getElementById('add-first-restaurant-btn')?.addEventListener('click', function() {
+        document.getElementById('view-restaurants-section').style.display = 'none';
+        document.getElementById('add-restaurant-section').style.display = 'block';
+        document.getElementById('add-restaurant-btn').classList.add('active');
+        document.getElementById('view-restaurants-btn').classList.remove('active');
+        initMap();
+    });
+    
+    document.getElementById('add-first-restaurant-btn-2')?.addEventListener('click', function() {
+        document.getElementById('view-restaurants-section').style.display = 'none';
+        document.getElementById('add-restaurant-section').style.display = 'block';
+        document.getElementById('add-restaurant-btn').classList.add('active');
+        document.getElementById('view-restaurants-btn').classList.remove('active');
+        initMap();
+    });
+    
+    // Toggle between Table and Card views
+    document.getElementById('toggle-view-btn').addEventListener('click', function() {
+        const tableView = document.getElementById('table-view');
+        const cardView = document.getElementById('card-view');
+        const toggleBtn = document.getElementById('toggle-view-btn');
+        
+        if (tableView.style.display === 'none') {
+            tableView.style.display = 'block';
+            cardView.style.display = 'none';
+            toggleBtn.innerHTML = '<i class="fas fa-th"></i> Card View';
+        } else {
+            tableView.style.display = 'none';
+            cardView.style.display = 'block';
+            toggleBtn.innerHTML = '<i class="fas fa-list"></i> Table View';
+        }
+    });
+
+    // Initialize the map when the add restaurant section is shown
+    function initMap() {
+        // Check if map is already initialized
+        if (window.restaurantMap) return;
+        
+        // Default coordinates (center of Sri Lanka)
+        const defaultLat = 7.8731;
+        const defaultLng = 80.7718;
+        
+        // Initialize the map
+        const map = L.map('map').setView([defaultLat, defaultLng], 8);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        
+        // Add a marker
+        let marker = null;
+        
+        // On map click, add or move marker
+        map.on('click', function(e) {
+            const { lat, lng } = e.latlng;
+            
+            // Update the input fields
+            document.getElementById('latitude').value = lat.toFixed(6);
+            document.getElementById('longitude').value = lng.toFixed(6);
+            
+            // Remove existing marker if any
+            if (marker) {
+                map.removeLayer(marker);
+            }
+            
+            // Add new marker
+            marker = L.marker([lat, lng]).addTo(map)
+                .bindPopup('Restaurant location')
+                .openPopup();
+        });
+        
+        // If we have existing values (when editing), set them
+        const latInput = document.getElementById('latitude');
+        const lngInput = document.getElementById('longitude');
+        
+        if (latInput.value && lngInput.value) {
+            const lat = parseFloat(latInput.value);
+            const lng = parseFloat(lngInput.value);
+            marker = L.marker([lat, lng]).addTo(map)
+                .bindPopup('Restaurant location')
+                .openPopup();
+            map.setView([lat, lng], 15);
+        }
+        
+        // Store map reference
+        window.restaurantMap = map;
+    }
+    
+    // Also initialize if we're already on the add restaurant page
+    if (window.location.hash === '#add-restaurant') {
+        initMap();
+    }
+    
+    // Initialize map if add restaurant section is visible on page load
+    if (document.getElementById('add-restaurant-section').style.display !== 'none') {
+        initMap();
+    }
+</script>
+{% endblock %}

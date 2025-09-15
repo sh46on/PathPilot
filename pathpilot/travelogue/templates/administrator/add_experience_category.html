@@ -1,0 +1,424 @@
+{% extends 'administrator/base.html' %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Form Section - Left Side -->
+    <div class="form-section">
+        <div class="form-container">
+            <h2>Add New Experience Category</h2>
+            <form method="post" enctype="multipart/form-data" class="upload-form">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="name">Category Name:</label>
+                    <input type="text" id="name" name="name" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description:</label>
+                    <textarea id="description" name="description" class="form-control" rows="4"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="category_type">Category Type:</label>
+                    <select name="category_type" id="category_type" class="form-control" required>
+                        {% for value, label in category_types %}
+                        <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="image">Upload Image:</label>
+                    <div class="file-upload">
+                        <input type="file" id="image" name="image" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="districts">Select District:</label>
+                    <div class="custom-select">
+                        <select name="districts" id="districts" class="form-control">
+                            <option value="">-- Select District (Optional) --</option>
+                            {% for district in districts %}
+                            <option value="{{ district.id }}">{{ district.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="destinations">Select Destinations:</label>
+                    <div class="custom-select">
+                        <select name="destinations" id="destinations" class="form-control">
+                            <option value="">-- Select Destination (Optional) --</option>
+                            {% for destination in destinations %}
+                            <option value="{{ destination.id }}">{{ destination.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <input type="submit" value="Add Category" class="btn btn-primary">
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Categories Section - Right Side (Scrollable) -->
+    <div class="categories-section">
+        <h2>Existing Categories</h2>
+        <div class="scrollable-cards-container">
+            <div class="categories-grid">
+                {% for category in categories %}
+                <div class="category-card">
+                    <div class="card-image">
+                        {% if category.image %}
+                        <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                        {% else %}
+                        <div class="no-image">No Image</div>
+                        {% endif %}
+                    </div>
+                    <div class="card-content">
+                        <h3>{{ category.name }}</h3>
+                        <p class="description">{{ category.description|truncatechars:100 }}</p>
+                        <div class="card-meta">
+                            <div class="districts">
+                                <strong>Districts:</strong>
+                                {% for district in category.districts.all %}
+                                <span>{{ district.name }}{% if not forloop.last %}, {% endif %}</span>
+                                {% empty %}
+                                <span>None</span>
+                                {% endfor %}
+                            </div>
+                            <div class="destinations">
+                                <strong>Destinations:</strong>
+                                {% for destination in category.destinations.all %}
+                                <span>{{ destination.name }}{% if not forloop.last %}, {% endif %}</span>
+                                {% empty %}
+                                <span>None</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <a href="{% url 'edit_experience_category' category.id %}" class="btn-edit" style="text-decoration: none;">Edit</a>
+                        <a href="{% url 'delete_experience_category' category.id %}" style="text-decoration: none;" class="btn-delete">Delete</a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="no-categories">
+                    <p>No categories found. Add your first experience category!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Base Styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Layout */
+.dashboard-container {
+    display: flex;
+    min-height: calc(100vh - 60px); /* Adjust based on your header height */
+    padding: 20px;
+    background: #f7f9fc;
+    gap: 20px;
+}
+
+/* Form Section - Left Side (Fixed Width) */
+.form-section {
+    flex: 0 0 400px; /* Fixed width */
+    background: #fff;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    height: fit-content;
+    position: sticky;
+    top: 20px;
+}
+
+.form-section h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #333;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+}
+
+input[type="text"],
+textarea,
+select,
+input[type="file"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border 0.3s;
+}
+
+input[type="text"]:focus,
+textarea:focus,
+select:focus {
+    border-color: #4a90e2;
+    outline: none;
+}
+
+/* File upload styling */
+.file-upload {
+    position: relative;
+}
+
+.file-upload input[type="file"] {
+    padding: 8px;
+    background: #f3f3f3;
+    border-radius: 6px;
+}
+
+/* Submit Button */
+.form-actions {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.btn.btn-primary {
+    background-color: #4a90e2;
+    color: #fff;
+    padding: 12px 24px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    font-size: 16px;
+    width: 100%;
+}
+
+.btn.btn-primary:hover {
+    background-color: #3b7dc4;
+}
+
+/* Categories Section - Right Side (Scrollable) */
+.categories-section {
+    flex: 1;
+    background: #fff;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.categories-section h2 {
+    margin-bottom: 20px;
+    color: #333;
+    position: sticky;
+    top: 0;
+    background: white;
+    padding-bottom: 15px;
+    z-index: 1;
+}
+
+.scrollable-cards-container {
+    max-height: calc(100vh - 150px); /* Adjust based on your needs */
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+/* Custom scrollbar */
+.scrollable-cards-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.scrollable-cards-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.scrollable-cards-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 10px;
+}
+
+.scrollable-cards-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+.categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    padding-bottom: 20px;
+}
+
+.category-card {
+    background: #fff;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.3s;
+    border: 1px solid #eee;
+}
+
+.category-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.card-image img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.no-image {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #eaeaea;
+    color: #777;
+    font-style: italic;
+}
+
+.card-content {
+    padding: 15px;
+}
+
+.card-content h3 {
+    margin: 0 0 10px;
+    color: #2c3e50;
+    font-size: 18px;
+}
+
+.description {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.card-meta {
+    margin-top: 15px;
+    font-size: 13px;
+    color: #555;
+}
+
+.card-meta strong {
+    display: inline-block;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.card-actions {
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #eee;
+    background: #f9f9f9;
+}
+
+.btn-edit,
+.btn-delete {
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+}
+
+.btn-edit {
+    background-color: #ffc107;
+    color: #fff;
+}
+
+.btn-edit:hover {
+    background-color: #e0a800;
+}
+
+.btn-delete {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+.btn-delete:hover {
+    background-color: #c82333;
+}
+
+.no-categories {
+    text-align: center;
+    font-style: italic;
+    color: #777;
+    margin-top: 20px;
+    grid-column: 1 / -1;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+    .dashboard-container {
+        flex-direction: column;
+    }
+    
+    .form-section {
+        flex: 1;
+        width: 100%;
+        position: static;
+        margin-bottom: 20px;
+    }
+    
+    .scrollable-cards-container {
+        max-height: none;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Select all functionality
+    document.querySelectorAll('.select-all').forEach(button => {
+        button.addEventListener('click', function() {
+            const select = this.closest('.select-container').querySelector('select');
+            Array.from(select.options).forEach(option => {
+                option.selected = true;
+            });
+        });
+    });
+
+    // Clear selection functionality
+    document.querySelectorAll('.clear-selection').forEach(button => {
+        button.addEventListener('click', function() {
+            const select = this.closest('.select-container').querySelector('select');
+            Array.from(select.options).forEach(option => {
+                option.selected = false;
+            });
+        });
+    });
+
+    // Better multiple select display
+    document.querySelectorAll('.enhanced-select').forEach(select => {
+        select.addEventListener('change', function() {
+            // You could add visual feedback for selected items here
+        });
+    });
+});
+</script>
+{% endblock %}

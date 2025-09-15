@@ -1,0 +1,25 @@
+{% extends 'user/base.html' %}
+{% load static %}
+
+{% block content %}
+
+
+    <section id="experiences" class="container">
+            <h2 class="section-title">Unique Experiences</h2>
+            <p class="text-center" style="max-width: 800px; margin: 0 auto 40px; color: var(--text-light);">Discover the diverse experiences that make Kerala truly special. From tranquil backwaters to vibrant festivals, there's something for every traveler.</p>
+            <div class="experience-grid">
+                {% for i in categories %}
+                <div class="experience-card">
+                    <a href="{% url 'experience_category_detail_user' i.id %}">
+                        <img src="{{ i.image.url }}" alt="Ayurveda">
+                        <h3>{{ i.name }}</h3>
+                    </a>
+                        
+                </div>
+                {% endfor %}
+            </div>
+
+        </section>
+
+
+{% endblock %}

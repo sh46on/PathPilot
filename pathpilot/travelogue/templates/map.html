@@ -1,0 +1,645 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kerala Tourism Map | Explore God's Own Country</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0a5c36;
+            --secondary-color: #0d7a48;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 10px 0;
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo img {
+    height: 55px;
+}
+        
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .logo-text span {
+            color: var(--secondary-color);
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+        }
+        
+        .search-box input {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px 0 0 4px;
+            outline: none;
+        }
+        
+        .search-box button {
+            padding: 8px 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+        
+        .auth-buttons .btn {
+            padding: 8px 15px;
+            background-color: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        .auth-buttons .btn:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        /* Navigation Styles */
+        nav {
+            /* background-color: var(--primary-color); */
+            background-color: #173d2c;
+            padding: 16px 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .main-menu {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            gap: 40px;
+        }
+        
+        .main-menu li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 5px 0;
+            position: relative;
+            transition: color 0.3s;
+        }
+        
+        .main-menu li a:hover,
+        .main-menu li a.active {
+            color: #ffffff;
+        }
+        
+        .main-menu li a.active:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: white;
+        }
+        
+        /* Map Header Styles */
+        .map-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .map-header h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+        
+        .map-header p {
+            margin: 0.5rem 0 0;
+            opacity: 0.9;
+        }
+        
+#kerala-map {
+    margin-top: 50px;
+    height: 90vh;
+    width: 80%;
+    z-index: 1;
+    margin-left: auto;
+    margin-right: auto;
+}
+        
+        .map-controls {
+            background-color: var(--light-color);
+            padding: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .filter-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .district-selector {
+            padding: 0.75rem;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            min-width: 250px;
+            font-size: 1rem;
+        }
+        
+        .category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+        
+        .filter-btn {
+            padding: 0.75rem 1.25rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .filter-btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        .filter-btn.active {
+            background-color: var(--secondary-color);
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .filter-btn i {
+            font-size: 0.9rem;
+        }
+        
+        .map-info {
+            background-color: white;
+            padding: 1rem;
+            border-radius: 4px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            width: 300px;
+        }
+        .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+    background: white;
+    color: #333;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.4);
+    width: 370px;
+}
+        
+        .map-info h3 {
+            text-align: center;
+            margin: 0 0 0.5rem;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+        }
+        
+        .map-info img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-bottom: 0.75rem;
+        }
+        
+        .map-info p {
+            margin: 0 0 0.5rem;
+            font-size: 0.9rem;
+            color: var(--dark-color);
+        }
+        
+        .map-info .district {
+            display: block;
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+        
+        .attribution {
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.8rem;
+            color: #666;
+            background-color: var(--light-color);
+        }
+        
+        .attribution a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .attribution a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .main-menu {
+                flex-wrap: wrap;
+                gap: 15px;
+                justify-content: center;
+            }
+            
+            .map-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            #kerala-map {
+                height: 60vh;
+            }
+            
+            .map-controls {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 0.75rem;
+            }
+            
+            .district-selector {
+                width: 100%;
+                min-width: auto;
+            }
+            
+            .category-buttons {
+                justify-content: flex-start;
+            }
+            
+            .filter-btn {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <img src="{% static 'images/logo.png' %}" alt="Kerala Tourism Logo">
+                
+            </div>
+            <div class="header-right">
+                
+                <div class="auth-buttons">
+                    <a href="{% url 'register' %}" class="btn">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <ul class="main-menu">
+                <li><a href="{% url 'index' %}">Home</a></li>
+                <li><a href="{% url 'mapview' %}" class="active">Map</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <div class="map-header">
+        <h1>Explore Kerala's Destinations</h1>
+        <p>Discover the beauty of God's Own Country</p>
+    </div>
+
+    <div id="kerala-map"></div>
+
+    <div class="map-controls">
+        <div class="filter-section">
+            <select class="district-selector" id="district-selector">
+                <option value="">All Districts</option>
+                {% for district in districts %}
+                <option value="{{ district.id }}">{{ district.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="filter-section">
+            <div class="category-buttons">
+                <button class="filter-btn active" data-category="all">
+                    <i class="fas fa-globe"></i> All Destinations
+                </button>
+                {% for category in categories %}
+                <button class="filter-btn" data-category="{{ category|slugify }}">
+                    <i class="fas fa-{% cycle 'umbrella-beach' 'mountain' 'water' 'paw' 'landmark' %}"></i> {{ category }}
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="attribution">
+        Map data &copy; <a href="https://www.openstreetmap.org/" target="_blank">OpenStreetMap</a> contributors
+        | Icons by <a href="https://fontawesome.com/" target="_blank">Font Awesome</a>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // Initialize the map centered on Kerala
+        const map = L.map('kerala-map').setView([10.8505, 76.2711], 8);
+        
+        // Add OpenStreetMap tiles with proper attribution
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+            maxZoom: 18,
+        }).addTo(map);
+
+        // Define Kerala boundary coordinates
+        const keralaBoundary = L.polygon([
+            [8.3, 74.8], [8.3, 77.8], 
+            [12.8, 77.8], [12.8, 74.8]
+        ], {
+            color: '#0a5c36',
+            fillColor: '#0a5c36',
+            fillOpacity: 0.1,
+            weight: 2
+        }).addTo(map);
+
+        // Prepare data from Django backend
+        const districtsData = {
+            {% for district in districts %}
+            "{{ district.id }}": {
+                name: "{{ district.name|escapejs }}",
+                coords: [{{ district.latitude }}, {{ district.longitude }}],
+                description: "{{ district.description|default:''|escapejs }}"
+            },
+            {% endfor %}
+        };
+
+        const destinationsData = [
+            {% for destination in destinations %}
+            {
+                id: {{ destination.id }},
+                name: "{{ destination.name|escapejs }}",
+                coords: [{{ destination.latitude }}, {{ destination.longitude }}],
+                district: "{{ destination.district.id }}",
+                district_name: "{{ destination.district.name|escapejs }}",
+                category: "{{ destination.category|slugify|default:'other' }}",
+                description: "{{ destination.description|escapejs }}",
+                image: "{{ destination.image.url }}"
+            },
+            {% endfor %}
+        ];
+
+        // Custom icons for markers
+        const defaultIcon = L.icon({
+            iconUrl: 'https://cdn.jsdelivr.net/npm/leaflet@1.7.1/dist/images/marker-icon.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34]
+        });
+
+        // Create marker groups
+        const markerGroups = {
+            all: L.layerGroup(),
+            {% for category in categories %}
+            "{{ category|slugify }}": L.layerGroup(),
+            {% endfor %}
+            other: L.layerGroup()
+        };
+
+        // Create markers and add to groups
+destinationsData.forEach((destination, index) => {
+    const weatherElementId = `weather-info-${index}`;
+
+    const popupContent = `
+        <div class="map-info">
+            <a href="/destination/${destination.id}/" 
+               style="text-decoration: none; color: inherit;"
+               class="destination-link"
+               onclick="event.stopPropagation(); window.open(this.href, '_blank'); return false;">
+                <h3>${destination.name}</h3>
+                <div id="${weatherElementId}" style="text-align:center; margin-top: 1rem;"></div>  
+                <img src="${destination.image}" alt="${destination.name}">
+                <p>${destination.description}</p>
+                <span class="district">District: ${destination.district_name}</span>
+            </a>
+        </div>
+    `;
+
+    const marker = L.marker(destination.coords, {
+        icon: defaultIcon
+    }).bindPopup(popupContent);
+
+    marker.on('popupopen', () => {
+        getWeather(destination.coords[0], destination.coords[1], weatherElementId);
+    });
+
+    // Save destination ID and coords to marker for later use
+    marker.destinationId = destination.id;
+    marker.coords = destination.coords;
+
+    // Add to groups
+    markerGroups.all.addLayer(marker);
+
+    const categoryGroup = destination.category ? 
+        (markerGroups[destination.category] || markerGroups.other) : 
+        markerGroups.other;
+    categoryGroup.addLayer(marker);
+});
+
+
+        // Show all markers by default
+        markerGroups.all.addTo(map);
+
+        // District selector functionality
+        document.getElementById('district-selector').addEventListener('change', function() {
+            const districtId = this.value;
+            
+            if (!districtId) {
+                // Reset view to show all of Kerala
+                map.setView([10.8505, 76.2711], 8);
+                document.getElementById('weather-info').innerHTML = "";
+                return;
+            }
+            
+            const district = districtsData[districtId];
+            if (district) {
+                // Zoom to selected district
+                map.setView(district.coords, 10);
+                fetchWeather(district.coords[0], district.coords[1], district.name);
+            }
+        });
+
+        // Category filter functionality
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Update active button
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                const category = this.dataset.category;
+                
+                // Remove all marker groups from map
+                Object.values(markerGroups).forEach(group => {
+                    map.removeLayer(group);
+                });
+                
+                // Add selected marker group
+                if (category === 'all') {
+                    markerGroups.all.addTo(map);
+                } else {
+                    const group = markerGroups[category] || markerGroups.other;
+                    group.addTo(map);
+                }
+            });
+        });
+
+        // Fit bounds to show all markers when 'All' is selected
+        document.querySelector('[data-category="all"]').addEventListener('click', function() {
+            if (this.classList.contains('active')) {
+                map.fitBounds(markerGroups.all.getBounds(), {
+                    padding: [50, 50],
+                    maxZoom: 10
+                });
+            }
+        });
+
+        
+
+
+
+
+
+
+
+        function getWeather(lat, lon, elementId) {
+    const apiKey = "f32e20a42c53d4059e87fb95d6c9f001";  // Replace with your OpenWeatherMap API key
+    const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            const temp = data.main.temp;
+            const weather = data.weather[0].description;
+            document.getElementById(elementId).innerHTML = `
+                <p><strong>${temp}°C</strong>, ${weather}</p>
+            `;
+        })
+        .catch(error => {
+            console.error('Error fetching weather:', error);
+            document.getElementById(elementId).innerHTML = `<p style="color:gray">Weather unavailable</p>`;
+        });
+}
+
+
+
+
+
+map.on('popupopen', function(e) {
+    const marker = e.popup._source;
+    const destinationId = marker.destinationId;
+    const coords = marker.coords;
+    const weatherDivId = `weather-info-${destinationId}`;
+    fetchWeather(coords[0], coords[1], weatherDivId);
+});
+
+
+
+const apiKey = "f32e20a42c53d4059e87fb95d6c9f001"; // Replace this with your actual API key
+
+function fetchWeather(lat, lon, divId) {
+    const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            if (!data || !data.weather || !data.main) {
+                throw new Error('Invalid weather data');
+            }
+
+            const temperature = data.main.temp;
+            const description = data.weather[0].description;
+            const icon = data.weather[0].icon;
+
+            const html = `
+                <h4>Weather</h4>
+                <img src="https://openweathermap.org/img/wn/${icon}@2x.png" alt="${description}">
+                <p><strong>${temperature}°C</strong>, ${description}</p>
+            `;
+            const el = document.getElementById(divId);
+            if (el) el.innerHTML = html;
+        })
+        .catch(err => {
+            console.error("Weather fetch error:", err);
+            const el = document.getElementById(divId);
+            if (el) el.innerHTML = `<p style="color: red;">Weather unavailable</p>`;
+        });
+}
+
+
+        
+
+
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+{% extends 'administrator/base.html' %}
+
+{% block content %}
+<div class="admin-edit-container">
+    <h2 class="admin-edit-title">Edit Experience Category</h2>
+    <form method="post" enctype="multipart/form-data" class="admin-edit-form">
+        {% csrf_token %}
+        
+        <div class="admin-form-row">
+            <div class="admin-form-group">
+                <label for="name" class="admin-input-label">Category Name</label>
+                <input type="text" id="name" name="name" class="admin-form-control input-field" value="{{ category.name }}" required>
+                <div class="admin-input-hint">Enter a descriptive name for the category</div>
+            </div>
+            
+            <div class="admin-form-group">
+                <label for="category_type" class="admin-input-label">Category Type</label>
+                <div class="admin-select-wrapper">
+                    <select name="category_type" id="category_type" class="admin-form-control select-field" required>
+                        {% for value, label in category_types %}
+                        <option value="{{ value }}" {% if category.category_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="admin-select-arrow">▼</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="admin-form-group">
+            <label for="description" class="admin-input-label">Description</label>
+            <textarea id="description" name="description" class="admin-form-control textarea-field" rows="4">{{ category.description }}</textarea>
+            <div class="admin-input-hint">Provide detailed information about this category</div>
+        </div>
+        
+        <div class="admin-form-row">
+            <div class="admin-form-group">
+                <label class="admin-input-label">Current Image</label>
+                <div class="admin-image-preview">
+                    {% if category.image %}
+                    <img src="{{ category.image.url }}" alt="{{ category.name }}" class="preview-image">
+                    {% else %}
+                    <div class="admin-no-image">
+                        <i class="icon-image"></i>
+                        <span>No image uploaded</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <label for="image" class="admin-file-upload-label">
+                    <span class="file-upload-button">Choose New Image</span>
+                    <span class="file-upload-name" id="file-name">No file selected</span>
+                    <input type="file" id="image" name="image" accept="image/*" class="admin-file-input">
+                </label>
+                <div class="admin-input-hint">Recommended size: 800x600px, JPG or PNG</div>
+            </div>
+        </div>
+        
+        <div class="admin-form-row">
+            <div class="admin-form-group">
+                <label for="district" class="admin-input-label">Select District</label>
+                <div class="admin-select-wrapper">
+                    <select name="district" id="district" class="admin-form-control select-field">
+                        <option value="">-- Select District --</option>
+                        {% for district in districts %}
+                        <option value="{{ district.id }}" {% if district.id == category.district.id %}selected{% endif %}>{{ district.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="admin-select-arrow">▼</div>
+                </div>
+            </div>
+            
+            <div class="admin-form-group">
+                <label for="destination" class="admin-input-label">Select Destination</label>
+                <div class="admin-select-wrapper">
+                    <select name="destination" id="destination" class="admin-form-control select-field">
+                        <option value="">-- Select Destination --</option>
+                        {% for destination in destinations %}
+                        <option value="{{ destination.id }}" {% if destination.id == category.destination.id %}selected{% endif %}>{{ destination.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="admin-select-arrow">▼</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="admin-form-actions">
+            <button type="submit" class="admin-btn admin-btn-primary">
+                <span class="btn-icon">✓</span>
+                <span>Update Category</span>
+            </button>
+            <a href="{% url 'admin_home' %}" class="admin-btn admin-btn-secondary">
+                <span class="btn-icon">×</span>
+                <span>Cancel</span>
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+    /* Base Styles */
+    .admin-edit-container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 30px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+    
+    .admin-edit-title {
+        color: #2c3e50;
+        margin-bottom: 30px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 1.8rem;
+        position: relative;
+        padding-bottom: 15px;
+    }
+    
+    .admin-edit-title:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, #3498db, #9b59b6);
+        border-radius: 3px;
+    }
+    
+    /* Form Layout */
+    .admin-edit-form {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+    
+    .admin-form-row {
+        display: flex;
+        gap: 25px;
+    }
+    
+    .admin-form-row .admin-form-group {
+        flex: 1;
+    }
+    
+    .admin-form-group {
+        margin-bottom: 20px;
+        position: relative;
+    }
+    
+    /* Input Styles */
+    .admin-input-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #34495e;
+        font-size: 0.95rem;
+    }
+    
+    .admin-input-hint {
+        font-size: 0.8rem;
+        color: #7f8c8d;
+        margin-top: 6px;
+        font-style: italic;
+    }
+    
+    .admin-form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background-color: #f9f9f9;
+    }
+    
+    .input-field:focus, 
+    .textarea-field:focus, 
+    .select-field:focus {
+        border-color: #3498db;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        background-color: #fff;
+    }
+    
+    .textarea-field {
+        min-height: 120px;
+        resize: vertical;
+        line-height: 1.5;
+    }
+    
+    /* Select Dropdown Styling */
+    .admin-select-wrapper {
+        position: relative;
+    }
+    
+    .admin-select-arrow {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: #7f8c8d;
+        font-size: 0.8rem;
+    }
+    
+    .select-field {
+        appearance: none;
+        padding-right: 35px;
+    }
+    
+    /* Image Upload Styling */
+    .admin-image-preview {
+        margin-bottom: 15px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px dashed #e0e0e0;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 180px;
+    }
+    
+    .preview-image {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+    
+    .admin-no-image {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: #95a5a6;
+        padding: 20px;
+    }
+    
+    .admin-no-image .icon-image {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+    }
+    
+    .admin-file-upload-label {
+        display: block;
+        cursor: pointer;
+    }
+    
+    .file-upload-button {
+        display: inline-block;
+        padding: 10px 15px;
+        background-color: #3498db;
+        color: white;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        transition: background-color 0.3s;
+    }
+    
+    .file-upload-button:hover {
+        background-color: #2980b9;
+    }
+    
+    .file-upload-name {
+        margin-left: 10px;
+        font-size: 0.9rem;
+        color: #7f8c8d;
+    }
+    
+    .admin-file-input {
+        display: none;
+    }
+    
+    /* Button Styling */
+    .admin-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        margin-top: 30px;
+        padding-top: 25px;
+        border-top: 1px solid #eee;
+    }
+    
+    .admin-btn {
+        padding: 12px 25px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+    }
+    
+    .admin-btn-primary {
+        background-color: #3498db;
+        color: white;
+        box-shadow: 0 2px 10px rgba(52, 152, 219, 0.3);
+    }
+    
+    .admin-btn-primary:hover {
+        background-color: #2980b9;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(52, 152, 219, 0.4);
+    }
+    
+    .admin-btn-primary:active {
+        transform: translateY(0);
+    }
+    
+    .admin-btn-secondary {
+        background-color: #fff;
+        color: #7f8c8d;
+        border: 1px solid #e0e0e0;
+    }
+    
+    .admin-btn-secondary:hover {
+        background-color: #f5f5f5;
+        border-color: #bdc3c7;
+    }
+    
+    .btn-icon {
+        margin-right: 8px;
+        font-size: 1rem;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .admin-form-row {
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .admin-edit-container {
+            padding: 20px;
+            margin: 15px;
+        }
+        
+        .admin-edit-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+    }
+    
+    /* Animation for file input */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* JavaScript for file name display */
+    <script>
+        document.getElementById('image').addEventListener('change', function(e) {
+            var fileName = e.target.files[0] ? e.target.files[0].name : 'No file selected';
+            document.getElementById('file-name').textContent = fileName;
+        });
+    </script>
+</style>
+{% endblock %}

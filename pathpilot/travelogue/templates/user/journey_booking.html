@@ -1,0 +1,82 @@
+{% extends 'user/base.html' %}
+{% block content %}
+
+<style>
+    .booking-container {
+        max-width: 600px;
+        margin: 50px auto;
+        background: #ffffff;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .booking-container h2 {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #333;
+    }
+
+    .booking-container label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #444;
+    }
+
+    .booking-container input[type="date"],
+    .booking-container textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        transition: border 0.3s ease;
+    }
+
+    .booking-container input[type="date"]:focus,
+    .booking-container textarea:focus {
+        border-color: #007bff;
+        outline: none;
+    }
+
+    .booking-container button {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        background: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+    .booking-container button:hover {
+        background: #0056b3;
+    }
+</style>
+
+<div class="booking-container">
+    <h2>Book a Journey</h2>
+    <form method="POST">
+        {% csrf_token %}
+        
+        <label for="start_date">Start Date:</label>
+        <input type="date" name="start_date" id="start_date" required>
+
+        <label for="end_date">End Date:</label>
+        <input type="date" name="end_date" id="end_date" required>
+
+        <label for="notes">Notes (Optional):</label>
+        <textarea name="notes" id="notes" rows="4"></textarea>
+
+        <button type="submit">Book Journey</button>
+    </form>
+</div>
+
+{% endblock %}

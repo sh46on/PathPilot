@@ -1,0 +1,464 @@
+{% extends 'administrator/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <br> <br>
+    <div class="header">
+        <h1>Edit Destination</h1>
+        <p class="subtitle">Update the destination details below</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="destination-form">
+        {% csrf_token %}
+        <div class="form-grid">
+            <!-- Left Column -->
+            <div class="form-column">
+                <div class="form-group">
+                    <label for="name">Destination Name</label>
+                    <input type="text" id="name" name="name" required 
+                           value="{{ destination.name }}" placeholder="Enter destination name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" name="location" required 
+                           value="{{ destination.location }}" placeholder="Enter location">
+                </div>
+                
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" name="category" required>
+                        <option value="">Select Category</option>
+                        {% for category in categories %}
+                        <option value="{{ category }}" {% if destination.category == category %}selected{% endif %}>
+                            {{ category }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="district">District</label>
+                    <select id="district" name="district" required>
+                        <option value="">Select District</option>
+                        {% for district in districts %}
+                        <option value="{{ district.id }}" {% if destination.district.id == district.id %}selected{% endif %}>
+                            {{ district.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="5" required
+                              placeholder="Enter description">{{ destination.description }}</textarea>
+                </div>
+            </div>
+            
+            <!-- Right Column -->
+            <div class="form-column">
+                <div class="form-group">
+                    <label>Current Image</label>
+                    {% if destination.image %}
+                    <div class="image-preview">
+                        <img src="{{ destination.image.url }}" alt="{{ destination.name }}" 
+                             class="current-image">
+                        <div class="image-overlay">
+                            <span>Current Image</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="no-image">
+                        <i class="fas fa-image"></i>
+                        <span>No image uploaded</span>
+                    </div>
+                    {% endif %}
+                    <label for="image" class="file-upload-label">
+                        <i class="fas fa-upload"></i> Upload New Image
+                        <input type="file" id="image" name="image" accept="image/*">
+                    </label>
+                </div>
+
+                
+                <div class="form-group">
+                    {% if destination.latitude and destination.longitude %}
+                    <label>Location Coordinates</label>
+                    <div class="coordinates-inputs">
+                        <div class="coord-input">
+                            <label for="latitude">Latitude</label>
+                            <input type="text" id="latitude" name="latitude" required 
+                                   value="{{ destination.latitude }}" placeholder="e.g., 27.7172">
+                        </div>
+                        <div class="coord-input">
+                            <label for="longitude">Longitude</label>
+                            <input type="text" id="longitude" name="longitude" required 
+                                   value="{{ destination.longitude }}" placeholder="e.g., 85.3240">
+                        </div>
+                    </div>
+                    <div class="map-container">
+                        <div id="map" style="height: 300px;"></div>
+                        <small class="map-hint">Click on the map to set coordinates</small>
+                    </div>
+                     {% else %}
+                        <div class="coord-input">
+                            <label> Location Coordinates</label>
+                        <input type="text" id="mapurl" name="mapurl" class="form-control" required
+                               value="{{ destination.mapurl }}" placeholder="e.g. https://www.google.com/maps?q=Sigiriya+Rock+Fortress">
+                            <small class="form-text text-muted">Enter the Google Maps URL</small>
+                        </div>
+                        {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" id="btn1" class="btn btn-primary">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+            <a href="{% url 'add_destination' %}" id="btn1" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<br><br><br>
+
+<!-- Include Leaflet CSS & JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+
+<script>
+// Initialize the map
+const map = L.map('map').setView([{{ default_lat }}, {{ default_lon }}], 13);
+
+// Add OpenStreetMap tiles
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(map);
+
+// Add marker
+const marker = L.marker([{{ default_lat }}, {{ default_lon }}], {
+    draggable: true
+}).addTo(map);
+
+// Update coordinates when marker is moved
+function updateCoordinates(lat, lng) {
+    document.getElementById('latitude').value = lat;
+    document.getElementById('longitude').value = lng;
+}
+
+marker.on('dragend', function(e) {
+    const { lat, lng } = marker.getLatLng();
+    updateCoordinates(lat.toFixed(6), lng.toFixed(6));
+});
+
+// Update marker position when clicking on the map
+map.on('click', function(e) {
+    marker.setLatLng(e.latlng);
+    updateCoordinates(e.latlng.lat.toFixed(6), e.latlng.lng.toFixed(6));
+});
+
+// Add geolocate control
+const locateControl = L.control.locate({
+    position: 'topright',
+    drawCircle: true,
+    follow: true,
+    setView: true,
+    keepCurrentZoomLevel: true,
+    markerStyle: {
+        weight: 1,
+        opacity: 0.8,
+        fillOpacity: 0.8
+    },
+    circleStyle: {
+        weight: 1,
+        clickable: false
+    },
+    icon: 'fa fa-location-arrow',
+    metric: true,
+    strings: {
+        title: "Show my location",
+        popup: "You are within {distance} {unit} from this point",
+        outsideMapBoundsMsg: "You seem located outside the boundaries of the map"
+    },
+    locateOptions: {
+        maxZoom: 16,
+        watch: true,
+        enableHighAccuracy: true,
+        maximumAge: 10000,
+        timeout: 10000
+    }
+}).addTo(map);
+
+// Add zoom controls
+L.control.zoom({
+    position: 'topright'
+}).addTo(map);
+
+// Update form fields if marker was moved
+const initialLat = parseFloat("{{ destination.latitude|default:default_lat }}");
+const initialLon = parseFloat("{{ destination.longitude|default:default_lon }}");
+updateCoordinates(initialLat, initialLon);
+</script>
+
+<style>
+
+
+.header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.header h1 {
+    margin-bottom: 5px;
+    color: #2c3e50;
+}
+
+#map {
+    width: 100%;
+    height: 300px;
+    border-radius: 6px;
+}
+
+.leaflet-control {
+    border: 1px solid rgba(0,0,0,0.2);
+    background: white;
+    border-radius: 4px;
+}
+
+.leaflet-control a {
+    color: #333;
+}
+
+.leaflet-bar a {
+    width: 30px;
+    height: 30px;
+    line-height: 30px;
+    display: block;
+    text-align: center;
+    text-decoration: none;
+}
+
+.leaflet-bar a:hover {
+    background-color: #f4f4f4;
+}
+
+.leaflet-control-locate a {
+    font-size: 1.4em;
+    padding: 3px 0 0 3px;
+}
+.subtitle {
+    color: #7f8c8d;
+    font-size: 16px;
+    margin-top: 0;
+}
+
+.destination-form {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    padding: 30px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.form-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-group {
+    margin-bottom: 0;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+input[type="text"],
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+}
+
+input[type="text"]:focus,
+select:focus,
+textarea:focus {
+    border-color: #4a90e2;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.image-preview {
+    position: relative;
+    margin-bottom: 15px;
+}
+
+.current-image {
+    width: 100%;
+    max-height: 200px;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+}
+
+.image-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    padding: 8px;
+    text-align: center;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+.no-image {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 150px;
+    background: #f5f5f5;
+    border-radius: 6px;
+    color: #7f8c8d;
+    margin-bottom: 15px;
+}
+
+.no-image i {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+.file-upload-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background: #f5f5f5;
+    border: 2px dashed #ddd;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+    gap: 8px;
+}
+
+.file-upload-label:hover {
+    background: #e8f4ff;
+    border-color: #4a90e2;
+}
+
+.file-upload-label input[type="file"] {
+    display: none;
+}
+
+.coordinates-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.coord-input {
+    display: flex;
+    flex-direction: column;
+}
+
+.map-container {
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #ddd;
+}
+
+.map-hint {
+    display: block;
+    margin-top: 5px;
+    color: #7f8c8d;
+    font-style: italic;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+#btn1 {
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+    font-size: 16px;
+    width: 600px;
+    
+}
+
+#btn1-primary {
+    background-color: #4a90e2;
+    color: white;
+    border: none;
+}
+
+#btn1-primary:hover {
+    background-color: #357ac9;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+#btn1-secondary {
+    background-color: white;
+    color: #2c3e50;
+    border: 1px solid #ddd;
+}
+
+#btn1-secondary:hover {
+    background-color: #f5f5f5;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .coordinates-inputs {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}  

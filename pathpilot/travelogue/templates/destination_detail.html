@@ -1,0 +1,470 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ destination.name }} | Kerala Tourism</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0a5c36;
+            --secondary-color: #0d7a48;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --text-color: #333;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: white;
+            box-shadow: var(--shadow);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo img {
+            height: 40px;
+            width: auto;
+        }
+        
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .logo-text span {
+            color: var(--secondary-color);
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+        }
+        
+        .search-box input {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px 0 0 4px;
+            outline: none;
+            width: 200px;
+        }
+        
+        .search-box button {
+            padding: 8px 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .search-box button:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .auth-buttons .btn {
+            padding: 8px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            font-weight: 500;
+        }
+        
+        .auth-buttons .btn:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        /* Navigation Styles */
+        nav {
+            background-color: var(--primary-color);
+            padding: 12px 0;
+        }
+        
+        .main-menu {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            gap: 40px;
+        }
+        
+        .main-menu li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 5px 0;
+            position: relative;
+            transition: color 0.3s;
+            font-size: 1.05rem;
+        }
+        
+        .main-menu li a:hover,
+        .main-menu li a.active {
+            color: #ffffff;
+            opacity: 0.9;
+        }
+        
+        .main-menu li a.active:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: white;
+        }
+        
+        /* Destination Content Styles */
+        .destination-header {
+            position: relative;
+            height: 450px;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+        
+        .destination-header img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .destination-header-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+        }
+        
+        .destination-header-content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .destination-header-content p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .destination-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .destination-description {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+        
+        .destination-description h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        
+        .destination-description p {
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+        
+        .destination-description h3 {
+            color: var(--primary-color);
+            margin: 25px 0 15px;
+            font-size: 1.4rem;
+        }
+        
+        .destination-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .accommodations, .reviews {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+        
+        .accommodations h3, .reviews h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .accommodation-item, .review-item {
+            padding: 18px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .accommodation-item:last-child, .review-item:last-child {
+            border-bottom: none;
+        }
+        
+        .accommodation-item h4 {
+            margin-bottom: 8px;
+            color: var(--dark-color);
+        }
+        
+        .rating {
+            color: #ffc107;
+            margin: 8px 0;
+            font-size: 1rem;
+        }
+        
+        .review-item h4 {
+            margin-bottom: 5px;
+            color: var(--dark-color);
+        }
+        
+        .review-item small {
+            color: #777;
+            font-size: 0.85rem;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 30px 0;
+            padding: 12px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            font-weight: 500;
+        }
+        
+        .back-button:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .main-menu {
+                gap: 30px;
+            }
+            
+            .destination-header {
+                height: 380px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .search-box input {
+                width: 100%;
+            }
+            
+            .main-menu {
+                flex-wrap: wrap;
+                gap: 15px 25px;
+            }
+            
+            .destination-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .destination-header {
+                height: 300px;
+            }
+            
+            .destination-header-content h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .main-menu {
+                gap: 15px;
+            }
+            
+            .destination-header {
+                height: 250px;
+            }
+            
+            .destination-header-content {
+                padding: 25px 0;
+            }
+            
+            .destination-header-content h1 {
+                font-size: 1.8rem;
+            }
+            
+            .destination-header-content p {
+                font-size: 1rem;
+            }
+            
+            .destination-description,
+            .accommodations, 
+            .reviews {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <img src="{% static 'images/logo.png' %}" alt="Kerala Tourism Logo">
+            </div>
+            <div class="header-right">
+                <!-- <div class="search-box">
+                    <input type="text" placeholder="Search destinations...">
+                    <button><i class="fas fa-search"></i></button>
+                </div> -->
+                <div class="auth-buttons">
+                    <a href="{% url 'register' %}" class="btn">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Section -->
+    <nav>
+        <div class="container">
+            <ul class="main-menu">
+                <li><a href="{% url 'index' %}">Home</a></li>
+                <li><a href="{% url 'mapview' %}" class="active">Map</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Destination Content -->
+    <main>
+        <div class="destination-header">
+            <img src="{{ destination.image.url }}" alt="{{ destination.name }}">
+            <div class="destination-header-content">
+                <h1>{{ destination.name }}</h1>
+                <p>{{ destination.district.name }} District</p>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="destination-content">
+                <article class="destination-description">
+                    <h2>About {{ destination.name }}</h2>
+                    <p>{{ destination.description }}</p>
+                    
+                    <h3>Location Details</h3>
+                    <p><strong>Category:</strong> {{ destination.category|default:"Not specified" }}</p>
+                    <p><strong>District:</strong> {{ destination.district.name }}</p>
+                    <p><strong>Location:</strong> {{ destination.location }}</p>
+                </article>
+                
+                <aside class="destination-sidebar">
+                    <section class="accommodations">
+                        <h3><i class="fas fa-hotel"></i> Nearby Accommodations</h3>
+                        {% if accommodations %}
+                            {% for accommodation in accommodations %}
+                            <div class="accommodation-item">
+                                <h4>{{ accommodation.name }}</h4>
+                                <p>{{ accommodation.accommodation_type }}</p>
+                                <p>{{ accommodation.price_range }}</p>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p>No accommodations listed yet.</p>
+                        {% endif %}
+                    </section>
+                    
+                    <section class="reviews">
+                        <h3><i class="fas fa-star"></i> Reviews</h3>
+                        {% if reviews %}
+                            {% for review in reviews %}
+                            <div class="review-item">
+                                <h4>{{ review.user.username }}</h4>
+                                <div class="rating">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= review.rating %}
+                                            <i class="fas fa-star"></i>
+                                        {% else %}
+                                            <i class="far fa-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <p>{{ review.comment }}</p>
+                                <small>{{ review.created_at|date:"F j, Y" }}</small>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p>No reviews yet. Be the first to review!</p>
+                        {% endif %}
+                    </section>
+                </aside>
+            </div>
+            
+            <a href="{% url 'mapview' %}" class="back-button">
+                <i class="fas fa-arrow-left"></i> Back to Map
+            </a>
+        </div>
+    </main>
+</body>
+</html>

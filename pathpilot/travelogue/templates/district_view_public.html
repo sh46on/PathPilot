@@ -1,0 +1,1075 @@
+{% load static %}
+{% load custom_filters %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore {{ district.name }} - Travelogue</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== Global Styles ===== */
+        :root {
+            --primary-color: #ff6b6b;
+            --secondary-color: #2ecc71;
+            --dark-color: #333;
+            --light-color: #f5f5f5;
+            --text-color: #333;
+            --text-light: #ffffff;
+            --white: #fff;
+            --box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        section {
+            padding: 80px 0;
+        }
+        
+        /* ===== Typography ===== */
+        h1, h2, h3, h4 {
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+        }
+        
+        h2 {
+            font-size: 2.5rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h2.section-title {
+            display: block;
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        h2.section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+        
+        h3 {
+            font-size: 1.5rem;
+        }
+        
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-light);
+        }
+        
+        /* ===== Buttons ===== */
+        .btn {
+            display: inline-block;
+            background: var(--primary-color);
+            color: var(--white);
+            padding: 12px 30px;
+            border: none;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(255, 107, 107, 0.3);
+        }
+        
+        .btn:hover {
+            background: #ff5252;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            box-shadow: none;
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+        
+        /* ===== Header ===== */
+        header {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('{{ district.images.url }}');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            height: 100vh;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(transparent, var(--light-color));
+            z-index: 1;
+        }
+        
+        header h1 {
+            font-size: 4.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+            animation: fadeInDown 1s ease;
+        }
+        
+        header p {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin-bottom: 40px;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 1.5s ease;
+        }
+        
+        .header-btns {
+            display: flex;
+            gap: 20px;
+            animation: fadeInUp 1s ease;
+        }
+        
+        /* ===== Navigation ===== */
+        nav {
+            background-color: var(--dark-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+        }
+        
+        .logo {
+            color: var(--white);
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        
+        .logo span {
+            color: var(--primary-color);
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 30px;
+        }
+        
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+            padding: 5px 0;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-color);
+            transition: var(--transition);
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+        
+        .hamburger {
+            display: none;
+            cursor: pointer;
+        }
+        
+        /* ===== Places Section ===== */
+        .places {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .place-card {
+            background: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+        
+        .place-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .place-img {
+            height: 250px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .place-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .place-card:hover .place-img img {
+            transform: scale(1.1);
+        }
+        
+        .place-info {
+            padding: 25px;
+        }
+        
+        .place-info h3 {
+            margin-bottom: 10px;
+            color: var(--dark-color);
+        }
+        
+        .place-info p {
+            margin-bottom: 20px;
+            color: var(--text-light);
+        }
+        
+        .rating {
+            color: #ffc107;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        /* ===== Opposition Section ===== */
+        .opposition {
+            background-color: var(--white);
+            padding: 60px;
+            border-radius: 10px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 50px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .opposition::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--primary-color);
+        }
+        
+        .opposition h2 {
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .opposition-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            align-items: center;
+        }
+        
+        .opposition-text {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .opposition-text ul {
+            margin: 20px 0 20px 20px;
+        }
+        
+        .opposition-text li {
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 20px;
+        }
+        
+        .opposition-text li::before {
+            content: '•';
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            position: absolute;
+            left: 0;
+            top: -5px;
+        }
+        
+        .opposition-img {
+            flex: 1;
+            min-width: 300px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .opposition-img img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: var(--transition);
+        }
+        
+        .opposition-img:hover img {
+            transform: scale(1.05);
+        }
+        
+        /* ===== Hotels Section ===== */
+        .hotels {
+            background-color: #f9f9f9;
+            padding: 80px 0;
+            margin-top: 50px;
+        }
+        
+        .hotel-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+        }
+        
+        .hotel-card {
+            background: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+        
+        .hotel-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .hotel-img {
+            height: 220px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .hotel-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+        
+        .hotel-card:hover .hotel-img img {
+            transform: scale(1.1);
+        }
+        
+        .hotel-info {
+            padding: 25px;
+        }
+        
+        .hotel-info h3 {
+            margin-bottom: 10px;
+        }
+        
+        .price {
+            font-weight: bold;
+            color: var(--secondary-color);
+            font-size: 1.3rem;
+            margin: 10px 0;
+        }
+        
+        .amenities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .amenity {
+            background: #a45e5e;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        
+        /* ===== Newsletter ===== */
+        .newsletter {
+            background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), url('https://images.unsplash.com/photo-1488085061387-422e29b40080?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80') no-repeat center center/cover;
+            color: var(--white);
+            padding: 80px 20px;
+            text-align: center;
+            margin: 50px 0;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .newsletter::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 107, 107, 0.1);
+        }
+        
+        .newsletter-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .newsletter h2 {
+            margin-bottom: 20px;
+            color: var(--white);
+        }
+        
+        .newsletter p {
+            max-width: 600px;
+            margin: 0 auto 40px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .newsletter-form {
+            display: flex;
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 50px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .newsletter-form input {
+            flex: 1;
+            padding: 18px 25px;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+        }
+        
+        .newsletter-form button {
+            padding: 18px 35px;
+            background: var(--primary-color);
+            color: var(--white);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .newsletter-form button:hover {
+            background: #ff5252;
+        }
+        
+        /* ===== Footer ===== */
+        footer {
+            background: var(--dark-color);
+            color: var(--white);
+            padding: 80px 0 30px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+        
+        .footer-column h3 {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            position: relative;
+            padding-bottom: 10px;
+            color: var(--white);
+        }
+        
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: var(--primary-color);
+        }
+        
+        .footer-column p {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 20px;
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 15px;
+        }
+        
+        .footer-column ul li a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: var(--transition);
+            display: inline-block;
+        }
+        
+        .footer-column ul li a:hover {
+            color: var(--primary-color);
+            transform: translateX(5px);
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: var(--white);
+            transition: var(--transition);
+        }
+        
+        .social-links a:hover {
+            background: var(--primary-color);
+            transform: translateY(-5px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+        }
+        
+        /* ===== Animations ===== */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* ===== Responsive Styles ===== */
+        @media (max-width: 992px) {
+            h1 {
+                font-size: 3rem;
+            }
+            
+            h2 {
+                font-size: 2rem;
+            }
+            
+            .opposition-content {
+                flex-direction: column;
+            }
+            
+            .opposition-img {
+                order: -1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 70px);
+                background: var(--dark-color);
+                flex-direction: column;
+                align-items: center;
+                padding-top: 40px;
+                transition: var(--transition);
+            }
+            
+            .nav-links.active {
+                left: 0;
+            }
+            
+            .nav-links li {
+                margin: 15px 0;
+            }
+            
+            .hamburger {
+                display: block;
+                color: var(--white);
+                font-size: 1.5rem;
+            }
+            
+            header h1 {
+                font-size: 2.5rem;
+            }
+            
+            header p {
+                font-size: 1.1rem;
+            }
+            
+            .newsletter-form {
+                flex-direction: column;
+                border-radius: 10px;
+            }
+            
+            .newsletter-form input,
+            .newsletter-form button {
+                width: 100%;
+                border-radius: 0;
+            }
+            
+            .newsletter-form button {
+                margin-top: 10px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            section {
+                padding: 60px 0;
+            }
+            
+            .places, .hotel-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .opposition {
+                padding: 40px 20px;
+            }
+            
+            .header-btns {
+                flex-direction: column;
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .header-btns .btn {
+                width: 100%;
+            }
+        }
+        .title-head{
+            text-shadow: 2px 12px 8px #333;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header Section -->
+    <header>
+        <h1 class="title-head" >{{ district.name | title }}</h1>
+        <p class="title-head" >{{ district.description | title }}</p>
+        <div class="header-btns">
+            <a href="#places" class="btn">Explore Now</a>
+            <a href="#contact" class="btn btn-outline">Contact Us</a>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="container nav-container">
+            <a href="#" class="logo">Travel<span>ogue</span></a>
+            <ul class="nav-links">
+                <li><a href="{% url 'index' %}">Home</a></li>
+                <li><a href="#places">Places</a></li>
+                <li><a href="#opposition">Local Issues</a></li>
+                <li><a href="#hotels">Hotels</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="hamburger">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content container">
+        <!-- Places Section -->
+        <section id="places">
+            <h2 class="section-title">Must-Visit Places in {{ district.name }}</h2>
+            <div class="places">
+                {% for destination in destinations %}
+                <div class="place-card">
+                    <div class="place-img">
+                        <img src="{{ destination.image.url }}" alt="{{ destination.name }}">
+                    </div>
+                    <div class="place-info">
+                        <h3>{{ destination.name | title }}</h3>
+                        <div class="rating">
+                            {% with avg_rating=destination.reviews_destination.all|avg_rating %}
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= avg_rating %}
+                                        ★
+                                    {% else %}
+                                        ☆
+                                    {% endif %}
+                                {% endfor %}
+                            {% endwith %}
+                        </div>
+                        <p style="color: #333;">{{ destination.description }}</p>
+                        <a href="{% url 'index' %}"  onclick="return confirm('Please Login for Bookings');" class="btn">Book Journey</a>
+                        <a href="{% url 'index' %}"  onclick="return confirm('Please Login for Bookings');" class="btn">Feedback</a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-center">No destinations found in {{ district.name }}.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+
+
+
+
+
+
+        <section id="places">
+            <h2 class="section-title">Local Places in {{ district.name }}</h2>
+            <div class="places">
+                {% for local in local_places %}
+                <div class="place-card">
+                    <div class="place-img">
+                        <img src="{{ local.image.url }}" alt="{{ local.name }}">
+                    </div>
+                    <div class="place-info">
+                        <h3>{{ local.name | title }}</h3>
+                        <div class="rating">
+                            {% with avg_rating=local.reviews_destination.all|avg_rating %}
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= avg_rating %}
+                                        ★
+                                    {% else %}
+                                        ☆
+                                    {% endif %}
+                                {% endfor %}
+                            {% endwith %}
+                        </div>
+                        <p style="color: #333;">{{ local.description }}</p>
+                        <a href="{% url 'index' %}" style="padding: 8px 15px;"  onclick="return confirm('Please Login for Bookings');" class="btn">Book Journey</a>
+                        <a href="{% url 'index' %}" style="padding: 8px 15px;"  onclick="return confirm('Please Login for Bookings');" class="btn">Feedback</a>
+                        <a href="{{ local.mapurl }}" style="padding: 8px 15px;" target="_blank" onclick="return confirm('Please Login for Bookings');" class="btn">Direct</a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-center">No destinations found in {{ district.name }}.</p>
+                {% endfor %}
+            </div>
+        </section>
+        
+        
+
+
+
+        <!-- Opposition Section -->
+        <section id="opposition">
+            <div class="opposition">
+                <h2>Local Issues in {{ district.name }}</h2>
+                <div class="opposition-content">
+                    <div class="opposition-text">
+                        <p>Some development projects in {{ district.name }} have raised local concerns regarding environmental impact and cultural disruption.</p>
+                        <ul>
+                            {% for i in local_issues %}
+                            <li>{{ i.content }}</li>
+                            {% endfor %}
+                        </ul>
+                        <p>The district council is reviewing the proposals amid growing local feedback and environmental impact assessments.</p>
+                    </div>
+                    <div class="opposition-img">
+                        <img src="https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" alt="Local Protest">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hotels Section -->
+        <section id="hotels">
+            <h2 class="section-title">Recommended Accommodations</h2>
+            <div class="hotel-cards">
+                {% for accommodation in accommodations %}
+                <div class="hotel-card">
+                    <div class="hotel-img">
+                        {% if accommodation.image %}
+                            <img src="{{ accommodation.image.url }}" alt="{{ accommodation.name }}">
+                        {% else %}
+                            <img src="{% static 'images/experiences/hillstation.jpg' %}" alt="No image available">
+                        {% endif %}
+                    </div>
+                    <div class="hotel-info">
+                        <h3>{{ accommodation.name }}</h3>
+                        <div class="rating">
+                            {% with avg_rating=accommodation.reviews_accomodation.all|avg_rating %}
+                            {% for i in "12345" %}
+                            {% if forloop.counter <= avg_rating %}
+                            ★
+                            {% else %}
+                            ☆
+                            {% endif %}
+                            {% endfor %}
+                            {% endwith %}
+                        </div>
+                        <p style="color: #333;" >{{ accommodation.accommodation_type }}</p>
+                        <p style="color: #333;" ><i class="fas fa-map-marker-alt"></i> {{ accommodation.location }}</p>
+                        <div class="price">{{ accommodation.price_range }}</div>
+                        <p style="color: #333;" ><i class="fas fa-phone"></i> {{ accommodation.contact_info }}</p>
+                        <div class="amenities">
+                            <span class="amenity"><i class="fas fa-wifi"></i> WiFi</span>
+                            <span class="amenity"><i class="fas fa-parking"></i> Parking</span>
+                            <span class="amenity"><i class="fas fa-utensils"></i> Restaurant</span>
+                        </div>
+                        <a href="{% url 'index' %}"  onclick="return confirm('Please Login for Bookings');" class="btn">Book Now</a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-center">No accommodations found in {{ district.name }}.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Newsletter Section -->
+        <section class="newsletter">
+            <div class="newsletter-content">
+                <h2>Stay Updated About {{ district.name }}</h2>
+                <p>Subscribe to our newsletter to receive the latest travel tips, exclusive offers, and updates about {{ district.name }}.</p>
+                <form class="newsletter-form">
+                    <input type="email" placeholder="Enter your email address" required>
+                    <button type="submit">Subscribe <i class="fas fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Section -->
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>About {{ district.name }}</h3>
+                    <p>{{ district.description|truncatewords:30 }}</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#places"><i class="fas fa-chevron-right"></i> Places to Visit</a></li>
+                        <li><a href="#hotels"><i class="fas fa-chevron-right"></i> Where to Stay</a></li>
+                        <li><a href="#opposition"><i class="fas fa-chevron-right"></i> Local Issues</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Travel Guides</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Photo Gallery</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Contact Info</h3>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Travel St, {{ district.name }}</li>
+                        <li><i class="fas fa-phone"></i> +1 234 567 890</li>
+                        <li><i class="fas fa-envelope"></i> info@travelogue.com</li>
+                        <li><i class="fas fa-clock"></i> Mon-Fri: 9AM - 5PM</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 Travelogue. All rights reserved. | Designed with <i class="fas fa-heart" style="color: var(--primary-color);"></i> for travelers</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile Navigation Toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('.nav-links');
+        
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+        
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+            });
+        });
+        
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                window.scrollTo({
+                    top: targetElement.offsetTop - 70,
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        // Newsletter form submission
+        const newsletterForm = document.querySelector('.newsletter-form');
+        if (newsletterForm) {
+            newsletterForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = this.querySelector('input').value;
+                
+                // Show success message
+                const successMsg = document.createElement('div');
+                successMsg.innerHTML = `
+                    <div style="position: fixed; top: 20px; right: 20px; background: var(--primary-color); color: white; padding: 15px 25px; border-radius: 5px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; animation: slideIn 0.5s ease;">
+                        <i class="fas fa-check-circle" style="margin-right: 10px;"></i>
+                        Thank you for subscribing with ${email}!
+                    </div>
+                `;
+                document.body.appendChild(successMsg);
+                
+                // Remove after 5 seconds
+                setTimeout(() => {
+                    successMsg.style.animation = 'fadeOut 0.5s ease';
+                    setTimeout(() => {
+                        successMsg.remove();
+                    }, 500);
+                }, 5000);
+                
+                this.querySelector('input').value = '';
+            });
+        }
+        
+        // Animation on scroll
+        const animateOnScroll = () => {
+            const elements = document.querySelectorAll('.place-card, .hotel-card, .opposition, .section-title');
+            const windowHeight = window.innerHeight;
+            const triggerPoint = 150;
+            
+            elements.forEach(element => {
+                const elementPosition = element.getBoundingClientRect().top;
+                
+                if (elementPosition < windowHeight - triggerPoint) {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }
+            });
+        };
+        
+        // Set initial state for animation
+        document.querySelectorAll('.place-card, .hotel-card, .opposition').forEach(element => {
+            element.style.opacity = '0';
+            element.style.transform = 'translateY(30px)';
+            element.style.transition = 'all 0.6s ease';
+        });
+        
+        document.querySelectorAll('.section-title').forEach(title => {
+            title.style.opacity = '0';
+            title.style.transform = 'translateY(-20px)';
+            title.style.transition = 'all 0.6s ease';
+        });
+        
+        // Run animations on load and scroll
+        window.addEventListener('load', () => {
+            animateOnScroll();
+            setTimeout(() => {
+                document.querySelectorAll('.section-title').forEach(title => {
+                    title.style.opacity = '1';
+                    title.style.transform = 'translateY(0)';
+                });
+            }, 300);
+        });
+        
+        window.addEventListener('scroll', animateOnScroll);
+        
+        // Add animation for header elements
+        document.querySelector('header h1').style.animation = 'fadeInDown 1s ease forwards';
+        document.querySelector('header p').style.animation = 'fadeIn 1.5s ease forwards';
+        document.querySelector('.header-btns').style.animation = 'fadeInUp 1s ease forwards';
+    </script>
+</body>
+</html>

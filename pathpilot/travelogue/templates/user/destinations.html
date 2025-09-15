@@ -1,0 +1,153 @@
+{% extends 'user/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .destination-container {
+        max-width: 1200px;
+        margin: 50px auto;
+        padding: 0 20px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .section-title {
+        text-align: center;
+        margin-bottom: 40px;
+        color: #2c3e50;
+        font-size: 2.2rem;
+        position: relative;
+        padding-bottom: 15px;
+    }
+    
+    .section-title:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(to right, #3498db, #2ecc71);
+    }
+    
+    .destination-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 30px;
+        margin-bottom: 60px;
+    }
+    
+    .destination-card {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .destination-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+    }
+    
+    .card-image {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+    }
+    
+    .card-content {
+        padding: 20px;
+    }
+    
+    .card-title {
+        margin: 0 0 10px 0;
+        color: #2c3e50;
+        font-size: 1.4rem;
+    }
+    
+    .card-description {
+        color: #7f8c8d;
+        margin-bottom: 15px;
+        line-height: 1.5;
+    }
+    
+    .btn-view {
+        display: inline-block;
+        padding: 10px 20px;
+        background: linear-gradient(to right, #3498db, #2ecc71);
+        color: white;
+        text-decoration: none;
+        border-radius: 25px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-view:hover {
+        background: linear-gradient(to right, #2980b9, #27ae60);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .divider {
+        height: 1px;
+        background: linear-gradient(to right, transparent, #ecf0f1, transparent);
+        margin: 60px 0;
+        border: none;
+    }
+    
+    .empty-message {
+        text-align: center;
+        grid-column: 1 / -1;
+        color: #95a5a6;
+        font-size: 1.1rem;
+        padding: 40px 0;
+    }
+</style>
+
+<div class="destination-container">
+    <h2 class="section-title">Top 3 Most Visited Destinations</h2>
+    <div class="destination-grid">
+        {% for destination in most_visited %}
+        <div class="destination-card">
+            {% if destination.image %}
+            <img src="{{ destination.image.url }}" alt="{{ destination.name }}" class="card-image">
+            {% else %}
+            <img src="{% static 'images/default.jpg' %}" alt="No image" class="card-image">
+            {% endif %}
+            <div class="card-content">
+                <h3 class="card-title">{{ destination.name }}</h3>
+                <p class="card-description">{{ destination.description|truncatewords:20 }}</p>
+                <a href="{% url 'view_destinations' destination.id %}" class="btn-view">View More</a>
+
+            </div>
+        </div>
+        {% empty %}
+        <p class="empty-message">No destinations found.</p>
+        {% endfor %}
+    </div>
+
+    <hr class="divider">
+
+    <h2 class="section-title">All Destinations</h2>
+    <div class="destination-grid">
+        {% for destination in destinations %}
+        <div class="destination-card">
+            {% if destination.image %}
+            <img src="{{ destination.image.url }}" alt="{{ destination.name }}" class="card-image">
+            {% else %}
+            <img src="{% static 'images/default.jpg' %}" alt="No image" class="card-image">
+            {% endif %}
+            <div class="card-content">
+                <h3 class="card-title">{{ destination.name }}</h3>
+                <p class="card-description">{{ destination.description|truncatewords:20 }}</p>
+                <a href="{% url 'view_destinations' destination.id %}" class="btn-view">View More</a>
+            </div>
+        </div>
+        {% empty %}
+        <p class="empty-message">No destinations available.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

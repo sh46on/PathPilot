@@ -1,0 +1,115 @@
+{% extends 'user/base.html' %}
+{% block content %}
+
+<style>
+    .booking-container {
+        max-width: 600px;
+        margin: 50px auto;
+        padding: 30px;
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .booking-title {
+        color: #343a40;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #495057;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+    }
+    
+    .form-control:focus {
+        border-color: #28a745;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+    }
+    
+    .form-textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+    
+    .submit-btn {
+        padding: 12px 30px;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    
+    .submit-btn:hover {
+        background-color: #218838;
+    }
+    
+    .text-center {
+        text-align: center;
+        margin-top: 30px;
+    }
+</style>
+
+<div class="booking-container">
+    <h2 class="booking-title">Edit Booking</h2>
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="restaurant_name" class="form-label">Restaurant Name</label>
+            <input type="text" id="restaurant_name" name="restaurant_name" 
+                   value="{{ booking.restaurant_name }}" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="booking_date" class="form-label">Booking Date</label>
+            <input type="date" id="booking_date" name="booking_date" 
+                   value="{{ booking.booking_date }}" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="number_of_people" class="form-label">Number of People</label>
+            <input type="number" id="number_of_people" name="number_of_people" 
+                   value="{{ booking.number_of_people }}" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="contact_info" class="form-label">Contact Info</label>
+            <input type="text" id="contact_info" name="contact_info" 
+                   value="{{ booking.contact_info }}" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="special_requests" class="form-label">Special Requests</label>
+            <textarea id="special_requests" name="special_requests" 
+                      class="form-control form-textarea">{{ booking.special_requests }}</textarea>
+        </div>
+        
+        <div class="text-center">
+            <button type="submit" class="submit-btn">
+                Update Booking
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

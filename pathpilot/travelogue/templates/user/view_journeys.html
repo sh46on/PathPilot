@@ -1,0 +1,33 @@
+{% extends 'user/base.html' %}
+{% block content %}
+
+<div class="container" style="max-width: 1000px; margin: 50px auto;">
+    <h2 style="text-align: center;">My Journeys</h2>
+
+    {% if journeys %}
+        <table style="width: 100%; border-collapse: collapse; margin-top: 30px; background: #fff; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-radius: 10px; overflow: hidden;">
+            <thead style="background-color: #333; color: white;">
+                <tr>
+                    <th style="padding: 15px;">Destination</th>
+                    <th style="padding: 15px;">Start Date</th>
+                    <th style="padding: 15px;">End Date</th>
+                    <th style="padding: 15px;">Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for journey in journeys %}
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 15px;">{{ journey.destination.name }}</td>
+                    <td style="padding: 15px;">{{ journey.start_date }}</td>
+                    <td style="padding: 15px;">{{ journey.end_date }}</td>
+                    <td style="padding: 15px;">{{ journey.notes|default:"—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="text-align: center; font-size: 1.2rem;">You haven’t booked any journeys yet.</p>
+    {% endif %}
+</div>
+
+{% endblock %}
